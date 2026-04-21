@@ -7,9 +7,9 @@
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+             <x-input-label for="employee_no" :value="__('Employee ID Number')" />
+             <x-text-input id="employee_no" class="block mt-1 w-full" type="text" name="employee_no" :value="old('employee_no')" required autofocus />
+            <x-input-error :messages="$errors->get('employee_no')" class="mt-2" />
         </div>
 
         <!-- Password -->
