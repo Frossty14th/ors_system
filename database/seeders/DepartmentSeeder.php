@@ -12,9 +12,10 @@ class DepartmentSeeder extends Seeder
      */
     public function run(): void
     {
-    $depts = ['HIS', 'MMS', 'FMS', 'PIS', 'MIS'];
-    foreach ($depts as $dept) {
-        \App\Models\Department::create(['dept_name' => $dept]);
-    }
+        $depts = ['Nursing', 'Pharmacy', 'Laboratory', 'Radiology', 'Maintenance', 'Dietary'];
+        foreach ($depts as $name) {
+            \App\Models\Department::firstOrCreate(['name' => $name]);
+            $this->call(DepartmentSeeder::class);
+        }
     }
 }

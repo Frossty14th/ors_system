@@ -11,19 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('ors_requests', function (Blueprint $table) {
-        $table->id();
-        $table->string('request_no')->unique(); // OCN-2026-000001
-        $table->string('patient_name'); // We will force Uppercase and Ñ in code
-        $table->string('case_no', 20); 
-        $table->enum('module', ['OCN', 'VOID']);
-        $table->enum('category', ['HIS', 'MMS', 'FMS', 'PIS']);
-        $table->enum('status', ['Draft', 'Verifying', 'Approval', 'Process', 'Done', 'Redo', 'Cancelled'])->default('Draft');
-        $table->integer('redo_count')->default(0); // For the 3-strike rule
-        $table->foreignId('user_id')->constrained(); // Who created it
-        $table->foreignId('target_dept_id')->constrained('departments'); // Who verifies it
-        $table->timestamps();
-    });
+        Schema::create('ocn_requests', function (Blueprint $table) {
+            $table->id();
+            $table->string('document_no')->nullable();
+            $table->string('concern_department');
+            $table->text('items_list')->nullable();
+            $table->string('requestor_name');
+            $table->string('px_category');
+            $table->string('case_no');
+            $table->string('first_name');
+            $table->string('middle_name')->nullable();
+            $table->string('last_name');
+            $table->string('status')->default('pending');
+            $table->timestamps();
+        });
     }
 
     /**

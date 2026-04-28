@@ -15,11 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Create your actual Admin account
+        \App\Models\User::firstOrCreate(
+            ['email' => 'admin@test.com'],
+            [
+                'name' => 'DevAdmin',
+                'employee_no' => '1001',
+                'password' => bcrypt('admin123'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(DepartmentSeeder::class);
     }
 }

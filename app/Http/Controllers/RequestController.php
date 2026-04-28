@@ -2,41 +2,59 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request as HttpRequest;
-use App\Models\Request as OcnRequest; // We alias it to avoid confusion with the HttpRequest
-use Illuminate\Support\Facades\Auth;
+use App\Models\OcnRequest;
+use Illuminate\Http\Request;
 
 class RequestController extends Controller
 {
-    public function store(HttpRequest $request)
+    public function index()
     {
-        // 1. Validate the input
+        $requests = OcnRequest::latest()->get();
+        return view('requests.index', compact('requests'));
+    }
+
+    public function create()
+    {
+        return view('requests.ocn');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'document_no'        => 'nullable|string',
+            'concern_department' => 'required|string',
+            'items_list'         => 'nullable|string',
+            'requestor_name'     => 'required|string',
+            'px_category'        => 'required|string',
+            'case_no'            => 'required|string',
+            'first_name'         => 'required|string',
+            'middle_name'        => 'nullable|string',
+            'last_name'          => 'required|string',
+        ]);
+
+        $validated['status'] = 'pending';
+
+        OcnRequest::create($validated);
+
+        return redirect()->route('requests.index')->with('success', 'OCN Submitted for Verification!');
+    }
+
+    public function show($id)
+    {
+        $request = OcnRequest::findOrFail($id);
+        return view('requests.show', compact('request'));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $ocnRequest = OcnRequest::findOrFail($id);
+        
         $request->validate([
-            'ocn_type' => 'required',
-            'purpose' => 'required|min:5',
+            'status' => 'required|in:approved,declined,verified,resubmit'
         ]);
 
-        // 2. Save to database
-        OcnRequest::create([
-            'requestor_name' => Auth::user()->name,
-            'employee_no' => Auth::user()->employee_no,
-            'ocn_type' => $request->ocn_type,
-            'purpose' => $request->purpose,
-            'status' => 'pending',
+        $ocnRequest->update(['status' => $request->status]);
 
-            // New fields from
-            'concern_department' => $request->concern_department,
-            'px_category' => $request->px_category,
-            'case_no' => $request->case_no,
-            'first_name' => $request->first_name,
-            'middle_name' => $request->middle_name,
-            'last_name' => $request->last_name,
-            'document_no' => $request->document_no,
-            'item_description' => $request->item_description,
-            'quantity' => $request->quantity,
-        ]);
-
-        // 3. Go back with a success message
-        return redirect()->back()->with('success', 'OCN Request submitted successfully!');
+        return back()->with('success', 'Status updated to ' . ucfirst($request->status));
     }
 }
